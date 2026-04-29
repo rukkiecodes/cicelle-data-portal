@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vicelle Data Portal — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-2xl mx-auto px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold text-blue-600">Vicelle</span>
+        <span class="text-slate-300">·</span>
+        <span class="text-slate-500 text-sm">Data Portal</span>
+      </div>
+      <a href="/logout" class="text-sm text-slate-400 hover:text-slate-600 transition-colors">Sign out</a>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-5 py-10">
+
+    <!-- Welcome -->
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold text-slate-800">
+        Hello, {{ session.name.split(' ')[0] }}
+      </h1>
+      <p class="text-slate-500 mt-1 text-sm">
+        {% if session.type == 'user' %}Customer account{% else %}Tailor account{% endif %}
+        &nbsp;·&nbsp;{{ session.email }}
+      </p>
+    </div>
+
+    <div class="space-y-4">
+
+      <!-- Download data -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-base font-semibold text-slate-800">Download My Data</h2>
+            <p class="text-slate-500 text-sm mt-1 leading-relaxed">
+              Export a complete PDF of everything Vicelle holds about your account —
+              {% if session.type == 'user' %}
+                profile, preferences, subscriptions, orders, measurements, payments, wallet, and referrals.
+              {% else %}
+                profile, performance metrics, job history, payouts, and ratings.
+              {% endif %}
+            </p>
+            <a href="/download" id="dl-link"
+              class="inline-flex items-center gap-2 mt-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+              onclick="onDownload(event)">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span id="dl-label">Download PDF</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete account -->
+      <div class="bg-white rounded-2xl border border-red-100 shadow-sm p-6">
+        <div class="flex items-start gap-4">
+          <div class="w-11 h-11 bg-red-50 rounded-xl flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-base font-semibold text-slate-800">Delete My Account</h2>
+            <p class="text-slate-500 text-sm mt-1 leading-relaxed">
+              Permanently erase all personal data Vicelle holds about you. Your profile will be
+              anonymised and identifying information removed. Business records (orders, payments)
+              are anonymised and retained for legal compliance. <strong class="text-slate-700">This cannot be undone.</strong>
+            </p>
+            <a href="/delete"
+              class="inline-flex items-center gap-2 mt-4 border border-red-300 text-red-600 hover:bg-red-50 active:bg-red-100 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              Request Account Deletion
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Legal note -->
+    <p class="text-xs text-slate-400 text-center mt-10 leading-relaxed">
+      Under GDPR and Nigeria's NDPA you have the right to access and erase your personal data.<br>
+      Questions? <a href="mailto:hello@vicelleclothing.com" class="text-blue-400 hover:underline">hello@vicelleclothing.com</a>
+    </p>
+
+  </main>
+
+  <script>
+    function onDownload(e) {
+      const label = document.getElementById('dl-label');
+      const link  = document.getElementById('dl-link');
+      label.textContent = 'Preparing PDF…';
+      link.classList.add('opacity-70', 'pointer-events-none');
+      // Re-enable after 10 s in case the download already finished
+      setTimeout(() => {
+        label.textContent = 'Download PDF';
+        link.classList.remove('opacity-70', 'pointer-events-none');
+      }, 10000);
+    }
+  </script>
+</body>
+</html>

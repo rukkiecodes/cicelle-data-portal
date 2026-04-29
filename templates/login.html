@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vicelle Data Portal — Sign In</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+
+    <!-- Brand -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-blue-600">Vicelle</h1>
+      <p class="text-slate-500 text-sm mt-1">Data &amp; Privacy Portal</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+
+      <h2 class="text-xl font-semibold text-slate-800 mb-1">Sign in to your account</h2>
+      <p class="text-slate-500 text-sm mb-6">Download your data or permanently delete your account</p>
+
+      {% if deleted %}
+      <div class="bg-green-50 border border-green-200 text-green-700 rounded-lg px-4 py-3 mb-5 text-sm">
+        Your account has been permanently deleted. We're sorry to see you go.
+      </div>
+      {% endif %}
+
+      {% if error %}
+      <div class="bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 mb-5 text-sm">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <!-- Tabs -->
+      <div class="flex bg-slate-100 rounded-xl p-1 mb-6">
+        <button type="button" onclick="setTab('user')" id="tab-user"
+          class="flex-1 py-2 rounded-lg text-sm font-medium transition-all">
+          Customer (Style-U)
+        </button>
+        <button type="button" onclick="setTab('tailor')" id="tab-tailor"
+          class="flex-1 py-2 rounded-lg text-sm font-medium transition-all">
+          Tailor (Stitchd)
+        </button>
+      </div>
+
+      <form method="post" action="/login" onsubmit="syncCredential()">
+        <input type="hidden" name="user_type" id="user_type" value="{{ prefill_type or 'user' }}">
+
+        <div class="space-y-4">
+
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Email address</label>
+            <input type="email" name="email" required
+              value="{{ prefill_email or '' }}"
+              placeholder="you@example.com"
+              class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+
+          <!-- Customer: 6-digit passcode -->
+          <div id="field-passcode">
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Passcode</label>
+            <input type="text" id="input-passcode"
+              maxlength="6" inputmode="numeric" autocomplete="one-time-code"
+              placeholder="6-digit passcode"
+              class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <p class="text-xs text-slate-400 mt-1.5">Same passcode you use to open the Style-U app.</p>
+          </div>
+
+          <!-- Tailor: password -->
+          <div id="field-password" class="hidden">
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+            <input type="password" id="input-password"
+              autocomplete="current-password"
+              placeholder="Your password"
+              class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          </div>
+
+          <!-- Hidden combined credential -->
+          <input type="hidden" name="credential" id="credential-hidden">
+        </div>
+
+        <button type="submit"
+          class="w-full mt-6 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">
+          Sign In
+        </button>
+      </form>
+
+    </div>
+
+    <p class="text-center text-xs text-slate-400 mt-6">
+      Questions? <a href="mailto:hello@vicelleclothing.com" class="text-blue-500 hover:underline">hello@vicelleclothing.com</a>
+    </p>
+
+  </div>
+
+  <script>
+    const ACTIVE   = 'bg-white shadow-sm text-slate-800';
+    const INACTIVE = 'text-slate-500 hover:text-slate-700';
+    let currentTab = '{{ prefill_type or "user" }}';
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.getElementById('user_type').value = tab;
+
+      const uBtn = document.getElementById('tab-user');
+      const tBtn = document.getElementById('tab-tailor');
+      const passcodeField = document.getElementById('field-passcode');
+      const passwordField = document.getElementById('field-password');
+
+      if (tab === 'user') {
+        uBtn.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all ' + ACTIVE;
+        tBtn.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all ' + INACTIVE;
+        passcodeField.classList.remove('hidden');
+        passwordField.classList.add('hidden');
+      } else {
+        tBtn.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all ' + ACTIVE;
+        uBtn.className = 'flex-1 py-2 rounded-lg text-sm font-medium transition-all ' + INACTIVE;
+        passcodeField.classList.add('hidden');
+        passwordField.classList.remove('hidden');
+      }
+    }
+
+    function syncCredential() {
+      const val = currentTab === 'user'
+        ? document.getElementById('input-passcode').value
+        : document.getElementById('input-password').value;
+      document.getElementById('credential-hidden').value = val;
+    }
+
+    // Boot
+    setTab(currentTab);
+  </script>
+</body>
+</html>
